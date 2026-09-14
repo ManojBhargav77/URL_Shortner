@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  role      String   @default("user")
+  createdAt DateTime @default(now()) @map("created_at")
+  urls      Url[]
+
+  @@map("users")
+}
+
+model Url {
+  id           String   @id @default(uuid())
+  slug         String   @unique
+  originalUrl  String   @map("original_url")
+  passwordHash String?  @map("password_hash")
+  userId       String?  @map("user_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+  user         User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clicks       Click[]
+
+  @@index([slug])
+  @@map("urls")
+}
+
+model Click {
+  id        String   @id @default(uuid())
+  urlId     String   @map("url_id")
+  clickedAt DateTime @default(now()) @map("clicked_at")
+  ip        String?
+  country   String?
+  referrer  String?
+  browser   String?
+  os        String?
+  device    String?
+  url       Url      @relation(fields: [urlId], references: [id], onDelete: Cascade)
+
+  @@index([urlId])
+  @@index([clickedAt])
+  @@map("clicks")
+}
