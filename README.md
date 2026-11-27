@@ -106,7 +106,6 @@ DB lookup → has password?
 - PostgreSQL 15+
 - Redis 7+ (optional — app runs without it, cache disabled)
 
-### Installation
 
 ```bash
 # 1. Clone the repo
