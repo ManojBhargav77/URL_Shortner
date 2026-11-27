@@ -15,6 +15,16 @@
 
 ---
 
+## Credits and My Changes
+
+This project is an extended and performance-optimized version of the open-source **snip.ly** URL shortener originally created by **didulabhanuka** ([didulabhanuka/snip.ly---URL-Shortener-with-Analytics](https://github.com/didulabhanuka/snip.ly---URL-Shortener-with-Analytics)).
+
+### My Contributions & Bug Fixes (Naguru Sai Manoj Bhargav):
+1. **Redis-First Redirection (Performance Optimization):** Refactored the redirect endpoint and Redis caching layer to store { id, url, protected } in Redis. Incoming clicks check Redis first, completely bypassing PostgreSQL database queries on cache hits while maintaining password security.
+2. **Handled Unique Slug Collisions (P2002):** Added collision retry handling for nanoid generation (retrying up to 3 times on Prisma unique constraint violation P2002) and returning a 409 Conflict for custom slug races instead of an unhandled 500 error.
+
+---
+
 ## What is snip.ly?
 
 snip.ly turns long URLs into short, trackable links. Every click is captured asynchronously — geo-located, device-parsed, and stored — without ever slowing down the redirect. The analytics dashboard gives you a real-time breakdown of who's clicking, from where, on what device, and how they found you.
