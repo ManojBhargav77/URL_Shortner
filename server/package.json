@@ -1,7 +1,7 @@
 {
-  "name": "server",
+  "name": "url-shortener-server",
   "version": "1.0.0",
-  "description": "",
+  "description": "High-performance URL shortener with Redis caching and analytics",
   "main": "index.js",
   "scripts": {
     "start": "node src/index.js",
@@ -12,8 +12,8 @@
     "db:studio": "prisma studio"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "Naguru Sai Manoj Bhargav",
+  "license": "MIT",
   "type": "commonjs",
   "dependencies": {
     "@prisma/adapter-pg": "^7.5.0",

@@ -2,7 +2,7 @@ const express = require('express')
 const { nanoid } = require('nanoid')
 const bcrypt = require('bcryptjs')
 const prisma = require('../db/client')
-const { cacheSlug } = require('../services/redis')
+const { cacheSlugData } = require('../services/redis')
 const { authenticate } = require('../middleware/auth')
 const { shortenLimiter } = require('../middleware/rateLimiter')
 
@@ -26,10 +26,8 @@ router.post('/', shortenLimiter, authenticate, async (req, res, next) => {
       return res.status(400).json({ error: 'A valid URL is required' })
     }
 
-    const slug = customSlug || nanoid(6)
-
     if (customSlug) {
-      const existing = await prisma.url.findUnique({ where: { slug } })
+      const existing = await prisma.url.findUnique({ where: { slug: customSlug } })
       if (existing) {
         return res.status(409).json({ error: 'Slug already taken' })
       }
@@ -37,18 +35,45 @@ router.post('/', shortenLimiter, authenticate, async (req, res, next) => {
 
     const passwordHash = password ? await bcrypt.hash(password, 10) : null
 
-    const record = await prisma.url.create({
-      data: {
-        slug,
-        originalUrl: url,
-        passwordHash,
-        user: { connect: { id: req.user.userId } },
-      },
-    })
+    let slug = customSlug || nanoid(6)
+    let record = null
+    let attempts = 0
+    const maxAttempts = customSlug ? 1 : 3
 
-    if (!passwordHash) {
-      await cacheSlug(slug, url)
+    while (attempts < maxAttempts) {
+      try {
+        record = await prisma.url.create({
+          data: {
+            slug,
+            originalUrl: url,
+            passwordHash,
+            user: { connect: { id: req.user.userId } },
+          },
+        })
+        break
+      } catch (createErr) {
+        // Handle race conditions and nanoid collisions (Prisma unique constraint error P2002)
+        if (createErr.code === 'P2002') {
+          if (customSlug) {
+            return res.status(409).json({ error: 'Slug already taken' })
+          }
+          attempts++
+          slug = nanoid(6)
+          if (attempts >= maxAttempts) {
+            return res.status(409).json({ error: 'Could not generate unique short slug. Please try again.' })
+          }
+        } else {
+          throw createErr
+        }
+      }
     }
+
+    // Warm Redis cache immediately
+    await cacheSlugData(slug, {
+      id: record.id,
+      url: record.originalUrl,
+      protected: !!passwordHash,
+    })
 
     const shortUrl = `${process.env.BASE_URL}/${slug}`
     res.status(201).json({

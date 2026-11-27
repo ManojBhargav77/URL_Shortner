@@ -1,39 +1,49 @@
 const express = require('express')
 const bcrypt = require('bcryptjs')
 const prisma = require('../db/client')
-const { getCachedSlug, cacheSlug, deleteCachedSlug } = require('../services/redis')
+const { getCachedSlugData, cacheSlugData, deleteCachedSlug } = require('../services/redis')
 const { captureClick } = require('../services/clickWorker')
 
 const router = express.Router()
 
-// GET /:slug
+// GET /:slug - Redis-first redirection
 router.get('/:slug', async (req, res, next) => {
   try {
     const { slug } = req.params
 
-    // Always hit DB first to check passwordHash — Redis only used for final redirect
+    // 1. Check Redis cache first to bypass DB entirely on cache hit
+    const cached = await getCachedSlugData(slug)
+    if (cached) {
+      if (cached.protected) {
+        return res.redirect(302, `${process.env.CLIENT_ORIGIN}/p/${slug}`)
+      }
+      captureClick(req, cached.id)
+      return res.redirect(302, cached.url)
+    }
+
+    // 2. Cache miss: Query PostgreSQL
     const record = await prisma.url.findUnique({ where: { slug } })
 
     if (!record) {
       return res.status(404).json({ error: 'Short link not found' })
     }
 
-    // Protected link — send browser to the password gate UI
+    // Cache destination payload: { id, url, protected }
+    const cachePayload = {
+      id: record.id,
+      url: record.originalUrl,
+      protected: !!record.passwordHash,
+    }
+    await cacheSlugData(slug, cachePayload)
+
+    // Protected link — send browser to password gate UI
     if (record.passwordHash) {
-      // Evict from cache in case it was cached before password was set
-      await deleteCachedSlug(slug)
       return res.redirect(302, `${process.env.CLIENT_ORIGIN}/p/${slug}`)
     }
 
-    // Unprotected — try cache for the destination URL, warm if missing
-    let destination = await getCachedSlug(slug)
-    if (!destination) {
-      await cacheSlug(slug, record.originalUrl)
-      destination = record.originalUrl
-    }
-
+    // Unprotected — record click and redirect immediately
     captureClick(req, record.id)
-    return res.redirect(302, destination)
+    return res.redirect(302, record.originalUrl)
   } catch (err) {
     next(err)
   }

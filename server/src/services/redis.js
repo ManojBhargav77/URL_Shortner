@@ -24,7 +24,6 @@ redis.on('error', (err) => {
   if (redisAvailable) {
     console.error('[Redis] connection error:', err.message)
   } else {
-    // Only log once on first failure, not on every retry
     redisAvailable = false
   }
 })
@@ -38,22 +37,32 @@ redis.on('close', () => {
 
 const SLUG_TTL = 60 * 60 * 24 // 24 hours
 
-async function cacheSlug(slug, originalUrl) {
+async function cacheSlugData(slug, data) {
   if (!redisAvailable) return
   try {
-    await redis.set(`slug:${slug}`, originalUrl, 'EX', SLUG_TTL)
+    await redis.set(`slug:${slug}`, JSON.stringify(data), 'EX', SLUG_TTL)
   } catch {
     // Silently skip cache on failure
   }
 }
 
-async function getCachedSlug(slug) {
+async function getCachedSlugData(slug) {
   if (!redisAvailable) return null
   try {
-    return await redis.get(`slug:${slug}`)
+    const raw = await redis.get(`slug:${slug}`)
+    return raw ? JSON.parse(raw) : null
   } catch {
     return null
   }
+}
+
+async function cacheSlug(slug, originalUrl) {
+  return cacheSlugData(slug, { url: originalUrl, protected: false })
+}
+
+async function getCachedSlug(slug) {
+  const data = await getCachedSlugData(slug)
+  return data ? data.url : null
 }
 
 async function deleteCachedSlug(slug) {
@@ -65,4 +74,11 @@ async function deleteCachedSlug(slug) {
   }
 }
 
-module.exports = { redis, cacheSlug, getCachedSlug, deleteCachedSlug }
+module.exports = {
+  redis,
+  cacheSlug,
+  getCachedSlug,
+  cacheSlugData,
+  getCachedSlugData,
+  deleteCachedSlug,
+}

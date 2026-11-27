@@ -9,7 +9,7 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15+-blue.svg)](https://postgresql.org)
 [![Redis](https://img.shields.io/badge/Redis-7+-red.svg)](https://redis.io)
 
-**[Report a Bug](https://github.com/didulabhanuka/snip.ly---URL-Shortener-with-Analytics/issues) · [Request a Feature](https://github.com/didulabhanuka/snip.ly---URL-Shortener-with-Analytics/issues)**
+**[Report a Bug](https://github.com/ManojBhargav77/URL_Shortner/issues) · [Request a Feature](https://github.com/ManojBhargav77/URL_Shortner/issues)**
 
 </div>
 
@@ -29,7 +29,7 @@ Built as a portfolio project demonstrating production patterns: async job proces
 |---|---|---|
 | 🔗 | **Link shortening** | 6-char nanoid slug or custom alias |
 | 🔒 | **Password protection** | Bcrypt-hashed gate on any link |
-| ⚡ | **Fast redirects** | DB-first with Redis cache warming |
+| ⚡ | **Fast redirects** | Redis-first lookups with automatic cache warming |
 | 📊 | **Click analytics** | Country, browser, device, referrer per click |
 | 📈 | **Dashboard** | Clicks over time, device split, top referrers |
 | 🔑 | **Admin panel** | Platform stats, manage all users and links |
@@ -110,8 +110,8 @@ DB lookup → has password?
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/didulabhanuka/snip.ly---URL-Shortener-with-Analytics
-cd snip.ly---URL-Shortener-with-Analytics
+git clone https://github.com/ManojBhargav77/URL_Shortner.git
+cd URL_Shortner
 
 # 2. Set up the server
 cd server
@@ -276,7 +276,7 @@ Contributions are welcome! Please open an issue first to discuss what you'd like
 
 ## Security
 
-If you discover a security vulnerability, please open a [GitHub issue](https://github.com/didulabhanuka/snip.ly---URL-Shortener-with-Analytics/issues) marked as **security**. Do not post credentials or sensitive data publicly.
+If you discover a security vulnerability, please open a [GitHub issue](https://github.com/ManojBhargav77/URL_Shortner/issues) marked as **security**. Do not post credentials or sensitive data publicly.
 
 ---
 
@@ -287,5 +287,5 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ---
 
 <div align="center">
-Made with ☕ by <a href="https://github.com/didulabhanuka">didulabhanuka</a>
+Maintained by <a href="https://github.com/ManojBhargav77">Naguru Sai Manoj Bhargav</a>
 </div>
